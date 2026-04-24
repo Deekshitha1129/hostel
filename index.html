@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostelMS — Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0d1b3e;--navy2:#162447;--navy3:#1f3572;--gold:#f5a623;--gold2:#ffc04d;--white:#ffffff;--offwhite:#f4f6fb;--gray:#8a93a8;--border:#e2e8f0;--text:#1a2340;--success:#22c55e;--danger:#ef4444;--warning:#f59e0b;--font:'Sora',sans-serif;--mono:'Space Mono',monospace;--shadow:0 4px 24px rgba(13,27,62,0.10);--shadow-lg:0 8px 40px rgba(13,27,62,0.16)}
+body{font-family:var(--font);background:var(--offwhite);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--navy);color:rgba(255,255,255,0.6);font-size:11.5px;padding:8px 48px;display:flex;gap:24px}
+header{background:var(--white);border-bottom:1px solid var(--border);padding:0 48px;display:flex;align-items:center;height:72px;gap:32px;box-shadow:var(--shadow);position:sticky;top:0;z-index:100}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:40px;height:40px;background:var(--navy);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-size:20px;font-weight:700;color:var(--navy);letter-spacing:-0.5px}
+.logo-text span{color:var(--gold)}
+nav{display:flex;gap:4px;margin-left:auto}
+.nav-btn{padding:8px 18px;border-radius:8px;border:none;background:transparent;font-family:var(--font);font-size:13.5px;font-weight:500;color:var(--gray);cursor:pointer;transition:all 0.18s;white-space:nowrap}
+.nav-btn:hover{background:var(--offwhite);color:var(--navy)}
+.nav-btn.active{background:var(--navy);color:var(--white)}
+.page-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);padding:48px 48px 36px;color:var(--white);position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:rgba(245,166,35,0.10)}
+.hero-badge{display:inline-block;background:rgba(245,166,35,0.18);color:var(--gold2);border:1px solid rgba(245,166,35,0.3);border-radius:20px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:4px 14px;margin-bottom:12px}
+.page-hero h1{font-size:30px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px}
+.page-hero p{font-size:13.5px;color:rgba(255,255,255,0.55)}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);background:var(--navy2);border-top:1px solid rgba(255,255,255,0.08)}
+.stat-item{padding:18px 28px;border-right:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:background 0.2s}
+.stat-item:last-child{border-right:none}
+.stat-item:hover{background:rgba(255,255,255,0.05)}
+.stat-label{font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px}
+.stat-value{font-size:26px;font-weight:700;font-family:var(--mono);color:var(--white)}
+.stat-value.gold{color:var(--gold)}.stat-value.success{color:#4ade80}.stat-value.danger{color:#f87171}.stat-value.warning{color:#fbbf24}
+.content{flex:1;padding:36px 48px}
+.page{display:none}.page.active{display:block;animation:fadeUp 0.28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.two-col{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.card{background:var(--white);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:14.5px;font-weight:600;color:var(--navy)}
+.card-header p{font-size:12px;color:var(--gray);margin-top:2px}
+.card-body{padding:24px}
+.info-panel{background:var(--navy);border-radius:14px;padding:24px;color:var(--white);box-shadow:var(--shadow-lg)}
+.info-panel h3{font-size:16px;font-weight:700;margin-bottom:3px;line-height:1.4}
+.info-panel>p{font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:20px}
+.info-item{background:rgba(255,255,255,0.07);border-radius:9px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:11px;transition:background 0.15s}
+.info-item:hover{background:rgba(255,255,255,0.11)}
+.info-icon{width:34px;height:34px;background:rgba(245,166,35,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.info-item-label{font-size:10.5px;color:rgba(255,255,255,0.4);margin-bottom:2px}
+.info-item-value{font-size:13px;font-weight:600}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:700;color:var(--navy);letter-spacing:0.4px;text-transform:uppercase}
+.field input,.field select,.field textarea{background:var(--offwhite);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-family:var(--font);font-size:13px;padding:10px 13px;outline:none;transition:border 0.15s,box-shadow 0.15s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy3);background:var(--white);box-shadow:0 0 0 3px rgba(31,53,114,0.08)}
+.field input::placeholder,.field textarea::placeholder{color:#b0b8cc}
+.field textarea{resize:none;min-height:80px}
+.btn{padding:10px 20px;border-radius:9px;border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.18s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn:active{transform:translateY(0)}
+.btn-navy{background:var(--navy);color:var(--white)}.btn-navy:hover{background:var(--navy3)}
+.btn-gold{background:var(--gold);color:var(--navy)}.btn-gold:hover{background:var(--gold2)}
+.btn-success{background:var(--success);color:var(--white)}
+.btn-danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+.btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--navy);background:var(--offwhite)}
+.btn-sm{padding:5px 13px;font-size:11.5px;border-radius:7px}
+.search-bar{display:flex;gap:10px;margin-bottom:18px;align-items:center}
+.search-bar input{background:var(--white);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-family:var(--font);font-size:13px;padding:10px 15px;outline:none;transition:border 0.15s;flex:1;max-width:340px}
+.search-bar input:focus{border-color:var(--navy3)}.search-bar input::placeholder{color:#b0b8cc}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 16px;text-align:left;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.7px;background:var(--offwhite);border-bottom:1px solid var(--border)}
+td{padding:13px 16px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8faff}
+.badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.present,.badge.paid,.badge.available{background:#dcfce7;color:#15803d}
+.badge.absent,.badge.pending,.badge.full{background:#fee2e2;color:#b91c1c}
+.badge.empty{background:#fef3c7;color:#92400e}
+.usn-cell{font-family:var(--mono);font-size:11px;color:var(--gray)}
+.pct-low{color:var(--danger);font-weight:600}.pct-ok{color:var(--success);font-weight:600}
+#toast{position:fixed;bottom:28px;right:28px;background:var(--navy);color:var(--white);border-radius:11px;padding:13px 20px;font-size:13px;font-weight:500;opacity:0;transform:translateY(12px);transition:all 0.25s;z-index:999;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.success{background:#14532d;border-left:4px solid var(--success)}
+#toast.error{background:#450a0a;border-left:4px solid var(--danger)}
+footer{background:var(--navy);color:rgba(255,255,255,0.5);padding:36px 48px 20px;margin-top:auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;margin-bottom:28px}
+.footer-col h4{font-size:11px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px}
+.footer-col p{font-size:12px;line-height:1.9}
+.footer-links{list-style:none}
+.footer-links li{font-size:12px;padding:2px 0;cursor:pointer;transition:color 0.15s}
+.footer-links li:hover{color:var(--gold)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px}
+.footer-logo{font-size:17px;font-weight:700;color:var(--white);margin-bottom:8px}
+.footer-logo span{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>&#127968; NMAM Institute of Technology — Hostel Management System</span>
+  <span style="margin-left:auto">&#128100; Admin Portal &nbsp;|&nbsp; Academic Year 2025–26</span>
+</div>
+
+<header>
+  <a class="logo-wrap" href="#">
+    <div class="logo-icon">&#127968;</div>
+    <div class="logo-text">Hostel<span>MS</span></div>
+  </a>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nav-btn" onclick="showPage('students',this)">Students</button>
+    <button class="nav-btn" onclick="showPage('attendance',this)">Attendance</button>
+    <button class="nav-btn" onclick="showPage('rooms',this)">Rooms</button>
+    <button class="nav-btn" onclick="showPage('fees',this)">Fee Records</button>
+  </nav>
+</header>
+
+<div id="hero-area">
+  <div class="page-hero">
+    <div class="hero-badge" id="hero-badge">Overview</div>
+    <h1 id="hero-title">Dashboard</h1>
+    <p id="hero-sub">Live overview of hostel operations</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-label">Total Students</div><div class="stat-value gold" id="d-students">—</div></div>
+    <div class="stat-item"><div class="stat-label">Rooms Available</div><div class="stat-value success" id="d-available">—</div></div>
+    <div class="stat-item"><div class="stat-label">Rooms Full</div><div class="stat-value warning" id="d-full">—</div></div>
+    <div class="stat-item"><div class="stat-label">Fee Defaulters</div><div class="stat-value danger" id="d-fees">—</div></div>
+    <div class="stat-item"><div class="stat-label">Low Attendance</div><div class="stat-value danger" id="d-att">—</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div id="page-dashboard" class="page active">
+    <div class="card">
+      <div class="card-header"><div><h3>All Students</h3><p>Complete resident list with room and warden details</p></div></div>
+      <table>
+        <thead><tr><th>Student Name</th><th>USN</th><th>Block</th><th>Room</th><th>Warden</th><th>Allotted On</th></tr></thead>
+        <tbody id="dash-students"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="page-students" class="page">
+    <div class="search-bar">
+      <input id="usn-input" type="text" placeholder="Search by USN e.g. NNM24CS074">
+      <button class="btn btn-navy" onclick="searchStudent()">Search</button>
+      <button class="btn btn-outline" onclick="loadStudents()">Show All</button>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Name</th><th>USN</th><th>Email</th><th>Phone</th><th>Block</th><th>Room</th><th>Warden</th></tr></thead>
+        <tbody id="students-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="page-attendance" class="page">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-header"><div><h3>Mark Attendance</h3><p>Enter USN and select date</p></div></div>
+          <div class="card-body">
+            <div class="form-grid" style="margin-bottom:14px">
+              <div class="field"><label>Student USN</label><input id="att-usn" type="text" placeholder="e.g. NNM24CS074"></div>
+              <div class="field"><label>Date</label><input id="att-date" type="date"></div>
+            </div>
+            <div class="field" style="margin-bottom:18px"><label>Status</label>
+              <select id="att-status"><option value="Present">Present</option><option value="Absent">Absent</option></select>
+            </div>
+            <button class="btn btn-navy" onclick="markAttendance()" style="width:100%">Mark Attendance</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><h3>Attendance Summary</h3><p>Sorted by lowest attendance first</p></div></div>
+          <table>
+            <thead><tr><th>Name</th><th>USN</th><th>Block</th><th>Present</th><th>Total</th><th>Percentage</th></tr></thead>
+            <tbody id="att-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="info-panel">
+        <h3>Attendance Guidelines</h3>
+        <p>Minimum required for clearance</p>
+        <div class="info-item"><div class="info-icon">&#9989;</div><div><div class="info-item-label">Minimum Required</div><div class="info-item-value">75% Attendance</div></div></div>
+        <div class="info-item"><div class="info-icon">&#9888;&#65039;</div><div><div class="info-item-label">Warning Zone</div><div class="info-item-value">75% – 85%</div></div></div>
+        <div class="info-item"><div class="info-icon">&#128204;</div><div><div class="info-item-label">Duplicate Entry</div><div class="info-item-value">Blocked by DB</div></div></div>
+        <div class="info-item"><div class="info-icon">&#128336;</div><div><div class="info-item-label">Mark Before</div><div class="info-item-value">10:00 PM Daily</div></div></div>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.08)">
+          <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">Warden Contacts</div>
+          <div style="font-size:12px;line-height:2;color:rgba(255,255,255,0.6)">Block A — Rajesh Kumar<br>Block B — Sunita Sharma<br>Block C — Mohan Das</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-rooms" class="page">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div><h3>Room Occupancy</h3><p>Live status across all blocks</p></div></div>
+        <table>
+          <thead><tr><th>Room ID</th><th>Block</th><th>Capacity</th><th>Occupied</th><th>Vacant</th><th>Status</th></tr></thead>
+          <tbody id="rooms-body"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="info-panel" style="margin-bottom:14px">
+          <h3>Allocate Room</h3>
+          <p>Assign a student to a room</p>
+          <div class="field" style="margin-bottom:11px">
+            <label style="color:rgba(255,255,255,0.45);font-size:10px">Student USN</label>
+            <input id="alloc-usn" type="text" placeholder="e.g. NNM24CS074" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12);color:#fff">
+          </div>
+          <div class="field" style="margin-bottom:16px">
+            <label style="color:rgba(255,255,255,0.45);font-size:10px">Room ID</label>
+            <input id="alloc-room" type="number" placeholder="1 to 6" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12);color:#fff">
+          </div>
+          <button class="btn btn-gold" onclick="allocateRoom()" style="width:100%">Allocate Room</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><h3>Remove Allocation</h3><p>Deallocate a student's room</p></div></div>
+          <div class="card-body">
+            <div class="field" style="margin-bottom:13px"><label>Student USN</label><input id="dealloc-usn" type="text" placeholder="e.g. NNM24CS074"></div>
+            <button class="btn btn-danger" onclick="deallocateRoom()" style="width:100%">Remove Allocation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-fees" class="page">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div><h3>Fee Records</h3><p>Track and update payment status</p></div></div>
+        <table>
+          <thead><tr><th>Name</th><th>USN</th><th>Block</th><th>Amount</th><th>Payment Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="fees-body"></tbody>
+        </table>
+      </div>
+      <div class="info-panel">
+        <h3>Fee Information</h3>
+        <p>Current academic year details</p>
+        <div class="info-item"><div class="info-icon">&#128176;</div><div><div class="info-item-label">Hostel Fee</div><div class="info-item-value">&#8377;1,10,000 / year</div></div></div>
+        <div class="info-item"><div class="info-icon">&#128197;</div><div><div class="info-item-label">Due Date</div><div class="info-item-value">25th January 2026</div></div></div>
+        <div class="info-item"><div class="info-icon">&#128203;</div><div><div class="info-item-label">Late Fine</div><div class="info-item-value">&#8377;500</div></div></div>
+        <div class="info-item"><div class="info-icon">&#128222;</div><div><div class="info-item-label">Fee Office</div><div class="info-item-value">Admin Block, Rm 12</div></div></div>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.08)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+            <span style="font-size:12px;color:rgba(255,255,255,0.45)">Collected</span>
+            <span style="font-size:12px;font-weight:600;color:#4ade80" id="fee-collected">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="font-size:12px;color:rgba(255,255,255,0.45)">Pending</span>
+            <span style="font-size:12px;font-weight:600;color:#f87171" id="fee-pending">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-logo">Hostel<span>MS</span></div>
+      <p>NMAM Institute of Technology<br>Hostel Management & Attendance System</p>
+    </div>
+    <div class="footer-col">
+      <h4>Modules</h4>
+      <ul class="footer-links">
+        <li>Student Management</li><li>Attendance Tracking</li><li>Room Allocation</li><li>Fee Records</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Hostel Blocks</h4>
+      <ul class="footer-links">
+        <li>Block A — Rajesh Kumar</li><li>Block B — Sunita Sharma</li><li>Block C — Mohan Das</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Project Info</h4>
+      <ul class="footer-links">
+        <li>Course: DBMS CS2102-1</li><li>Semester: IV SEM B</li><li>Deekshitha — NNM24CS074</li><li>Gamana Naik — NNM24CS089</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&#169; 2026 HostelMS — NMAM Institute of Technology</span>
+    <span>Guided by Dr. Sudeepa K B</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+const HEROES={dashboard:{badge:'Overview',title:'Dashboard',sub:'Live overview of hostel operations'},students:{badge:'Directory',title:'Students',sub:'Search and manage resident records'},attendance:{badge:'Daily Log',title:'Attendance',sub:'Mark and track student attendance'},rooms:{badge:'Allocation',title:'Rooms',sub:'Manage room assignments across all blocks'},fees:{badge:'Payments',title:'Fee Records',sub:'Track and update fee payment status'}};
+
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const h=HEROES[name];
+  document.getElementById('hero-badge').textContent=h.badge;
+  document.getElementById('hero-title').textContent=h.title;
+  document.getElementById('hero-sub').textContent=h.sub;
+  if(name==='dashboard')loadDashboard();
+  if(name==='students')loadStudents();
+  if(name==='attendance')loadAttendance();
+  if(name==='rooms')loadRooms();
+  if(name==='fees')loadFees();
+}
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.innerHTML=(type==='success'?'&#9989;':'&#10060;')+' '+msg;
+  t.className='show '+type;
+  setTimeout(()=>t.className='',3200);
+}
+
+async function loadDashboard(){
+  const d=await fetch('/api/dashboard').then(r=>r.json());
+  document.getElementById('d-students').textContent=d.total_students;
+  document.getElementById('d-available').textContent=d.rooms_available;
+  document.getElementById('d-full').textContent=d.rooms_full;
+  document.getElementById('d-fees').textContent=d.fee_defaulters;
+  document.getElementById('d-att').textContent=d.low_attendance;
+  const rows=await fetch('/api/students').then(r=>r.json());
+  document.getElementById('dash-students').innerHTML=rows.map(s=>`<tr><td><strong>${s.student_name}</strong></td><td class="usn-cell">${s.usn}</td><td>${s.block}</td><td>Room ${s.room_id}</td><td>${s.warden_name}</td><td>${s.allotment_date?s.allotment_date.split('T')[0]:'—'}</td></tr>`).join('');
+}
+
+async function loadStudents(){renderStudents(await fetch('/api/students').then(r=>r.json()));}
+async function searchStudent(){
+  const usn=document.getElementById('usn-input').value.trim();
+  if(!usn)return loadStudents();
+  renderStudents(await fetch('/api/student/search?usn='+usn).then(r=>r.json()));
+}
+function renderStudents(rows){
+  document.getElementById('students-body').innerHTML=rows.length
+    ?rows.map(s=>`<tr><td><strong>${s.student_name}</strong></td><td class="usn-cell">${s.usn}</td><td>${s.email}</td><td>${s.phone}</td><td>${s.block}</td><td>Room ${s.room_id}</td><td>${s.warden_name}</td></tr>`).join('')
+    :'<tr><td colspan="7" style="text-align:center;color:var(--gray);padding:32px">No students found</td></tr>';
+}
+
+async function loadAttendance(){
+  const rows=await fetch('/api/attendance').then(r=>r.json());
+  document.getElementById('att-body').innerHTML=rows.map(r=>`<tr><td><strong>${r.name}</strong></td><td class="usn-cell">${r.usn}</td><td>${r.block}</td><td>${r.present_days}</td><td>${r.total_days}</td><td class="${r.attendance_pct<75?'pct-low':'pct-ok'}">${r.attendance_pct}%</td></tr>`).join('');
+}
+async function markAttendance(){
+  const usn=document.getElementById('att-usn').value.trim();
+  const date=document.getElementById('att-date').value;
+  if(!usn||!date)return toast('Please enter USN and date','error');
+  const res=await fetch('/api/attendance/mark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usn,date,status:document.getElementById('att-status').value})}).then(r=>r.json());
+  if(res.success){toast('Attendance marked!');loadAttendance();}else toast(res.error,'error');
+}
+
+async function loadRooms(){
+  const rows=await fetch('/api/rooms').then(r=>r.json());
+  document.getElementById('rooms-body').innerHTML=rows.map(r=>`<tr><td><strong>Room ${r.room_id}</strong></td><td>Block ${r.block}</td><td>${r.capacity}</td><td>${r.occupied}</td><td>${r.seats_available}</td><td><span class="badge ${r.room_status.toLowerCase()}">${r.room_status}</span></td></tr>`).join('');
+}
+async function allocateRoom(){
+  const usn=document.getElementById('alloc-usn').value.trim();
+  const room_id=document.getElementById('alloc-room').value;
+  if(!usn||!room_id)return toast('Please enter USN and Room ID','error');
+  const res=await fetch('/api/rooms/allocate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usn,room_id:parseInt(room_id)})}).then(r=>r.json());
+  if(res.success){toast('Room allocated!');loadRooms();loadDashboard();document.getElementById('alloc-usn').value='';document.getElementById('alloc-room').value='';}
+  else toast(res.error,'error');
+}
+async function deallocateRoom(){
+  const usn=document.getElementById('dealloc-usn').value.trim();
+  if(!usn)return toast('Please enter a USN','error');
+  if(!confirm('Remove room allocation for '+usn+'?'))return;
+  const res=await fetch('/api/rooms/deallocate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usn})}).then(r=>r.json());
+  if(res.success){toast('Room deallocated!');loadRooms();loadDashboard();document.getElementById('dealloc-usn').value='';}
+  else toast(res.error,'error');
+}
+
+async function loadFees(){
+  const rows=await fetch('/api/fees').then(r=>r.json());
+  const paid=rows.filter(r=>r.status==='Paid').length;
+  const pending=rows.filter(r=>r.status==='Pending').length;
+  document.getElementById('fee-collected').textContent=paid+' students';
+  document.getElementById('fee-pending').textContent=pending+' students';
+  document.getElementById('fees-body').innerHTML=rows.map(r=>`<tr><td><strong>${r.name}</strong></td><td class="usn-cell">${r.usn}</td><td>${r.block}</td><td>&#8377;${Number(r.amount).toLocaleString()}</td><td>${r.payment_date?r.payment_date.split('T')[0]:'—'}</td><td><span class="badge ${r.status.toLowerCase()}">${r.status}</span></td><td>${r.status==='Pending'?`<button class="btn btn-success btn-sm" onclick="payFee(${r.student_id})">Mark Paid</button>`:`<button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none" onclick="unpayFee(${r.student_id})">Undo</button>`}</td></tr>`).join('');
+}
+async function payFee(student_id){
+  const res=await fetch('/api/fees/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id})}).then(r=>r.json());
+  if(res.success){toast('Fee marked as paid!');loadFees();loadDashboard();}else toast(res.error,'error');
+}
+async function unpayFee(student_id){
+  if(!confirm('Reset this fee to Pending?'))return;
+  const res=await fetch('/api/fees/unpay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id})}).then(r=>r.json());
+  if(res.success){toast('Fee reset to Pending');loadFees();loadDashboard();}else toast(res.error,'error');
+}
+
+loadDashboard();
+document.getElementById('att-date').valueAsDate=new Date();
+</script>
+</body>
+</html>
